@@ -1,0 +1,243 @@
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap');
+
+    :root {
+        --primary: #77a766;
+        --accent: #e8d227;
+        --wrong: #b83f5c;
+        --dark: #232323;
+        --light: #f9f9fa;
+    }
+
+    * {
+        font-family: 'Outfit', sans-serif !important;
+        text-transform: none; /* Ensures we control the case via manual strings */
+    }
+
+    body {
+        background-color: var(--light);
+        color: var(--dark);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .slide {
+        display: none;
+        width: 95%;
+        max-width: 1100px;
+        text-align: center;
+        flex-direction: column;
+    }
+
+    .active { display: flex; }
+
+    h2 { font-size: 2.2rem; margin-bottom: 10px; font-weight: 700; }
+    .problem-statement { font-size: 1.2rem; font-style: italic; margin-bottom: 20px; color: #555; }
+
+    .opt-btn {
+        background: white;
+        border: 3px solid var(--dark);
+        padding: 20px;
+        margin: 10px;
+        font-size: 1.5rem;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .opt-btn:hover { background: var(--accent); }
+
+    .game-wrapper {
+        display: flex;
+        gap: 30px;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .column { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+    .drop-zone {
+        border: 4px dashed var(--accent);
+        min-height: 400px;
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch; 
+    }
+
+    .drag-item {
+        background: var(--primary);
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        cursor: grab;
+        font-size: 1.3rem;
+        text-align: left; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .feedback-msg { 
+        font-size: 1.5rem; 
+        font-weight: 700; 
+        margin-top: 15px; 
+        min-height: 40px;
+    }
+
+    .nav-btn {
+        background: var(--dark);
+        color: white;
+        padding: 18px 45px;
+        border-radius: 50px;
+        border: none;
+        font-size: 1.3rem;
+        cursor: pointer;
+        margin-top: 10px;
+        align-self: center;
+    }
+
+    .shake {
+        animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shake {
+        10%, 90% { transform: translate3d(-1px, 0, 0); }
+        20%, 80% { transform: translate3d(2px, 0, 0); }
+        30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+        40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+</style>
+
+<div id="q1" class="slide active">
+    <h2>1. Identifying constructs</h2>
+    <p class="problem-statement">Identify the construct used when instructions are followed in order.</p>
+    <button class="opt-btn" onclick="next('q1', 'q2')">Sequence</button>
+    <button class="opt-btn" onclick="setFeedback('fb1', 'Try again. This isn\'t a linear flow.')">Selection</button>
+    <button class="opt-btn" onclick="setFeedback('fb1', 'Try again. This doesn\'t repeat.')">Iteration</button>
+    <div id="fb1" class="feedback-msg"></div>
+</div>
+
+<div id="q2" class="slide">
+    <h2>2. Making decisions</h2>
+    <p class="problem-statement">Which construct makes a decision based on a condition?</p>
+    <button class="opt-btn" onclick="setFeedback('fb2', 'Sequence just follows orders.')">Sequence</button>
+    <button class="opt-btn" onclick="next('q2', 'q3')">Selection</button>
+    <button class="opt-btn" onclick="setFeedback('fb2', 'Iteration is for looping.')">Iteration</button>
+    <div id="fb2" class="feedback-msg"></div>
+</div>
+
+<div id="q3" class="slide">
+    <h2>3. Repeating tasks</h2>
+    <p class="problem-statement">Which construct repeats instructions a fixed number of times?</p>
+    <button class="opt-btn" onclick="setFeedback('fb3', 'Sequence doesn\'t repeat.')">Sequence</button>
+    <button class="opt-btn" onclick="setFeedback('fb3', 'Selection is for choices.')">Selection</button>
+    <button class="opt-btn" onclick="next('q3', 'drag1')">Iteration</button>
+    <div id="fb3" class="feedback-msg"></div>
+</div>
+
+<div id="drag1" class="slide">
+    <h2>Algorithm 1: Threshold check</h2>
+    <p class="problem-statement">Problem: Write an algorithm that asks for a number and prints whether it is greater than 10.</p>
+    <div class="game-wrapper">
+        <div class="column">
+            <p><strong>Drop steps here:</strong></p>
+            <div id="zone1" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="column">
+            <p><strong>Jumbled components:</strong></p>
+            <div id="items1" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d1">Input number</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d5">Print "10 or less"</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d3">Print "greater than 10"</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d4">ELSE</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d2">IF number > 10 THEN</div>
+            </div>
+        </div>
+    </div>
+    <div id="f1" class="feedback-msg"></div>
+    <button class="nav-btn" onclick="validateDrag('zone1', 'ans1', 'f1', 'drag1', 'drag2')">Check sequence</button>
+</div>
+
+<div id="drag2" class="slide">
+    <h2>Algorithm 2: Parity loop</h2>
+    <p class="problem-statement">Problem: Create a program that prints numbers from 1 to 5, but prints "even" if the number is divisible by 2.</p>
+    <div class="game-wrapper">
+        <div class="column">
+            <p><strong>Drop steps here:</strong></p>
+            <div id="zone2" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="column">
+            <p><strong>Jumbled components:</strong></p>
+            <div id="items2" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e6">NEXT i</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e2">IF i MOD 2 = 0 THEN</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e4">ELSE</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e1">FOR i = 1 TO 5</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e5">Print i</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e3">Print "even"</div>
+            </div>
+        </div>
+    </div>
+    <div id="f2" class="feedback-msg"></div>
+    <button class="nav-btn" onclick="validateDrag('zone2', 'ans2', 'f2', 'drag2', 'finish')">Verify logic</button>
+</div>
+
+<div id="finish" class="slide">
+    <h2 style="color: var(--primary);">Excellent logic!</h2>
+    <p style="font-size: 1.5rem;">You correctly sequenced the pseudocode blocks.</p>
+    <button class="nav-btn" onclick="location.reload()">Restart activity</button>
+</div>
+
+<script>
+    const solutions = {
+        ans1: ["Input number", "IF number > 10 THEN", "Print \"greater than 10\"", "ELSE", "Print \"10 or less\""],
+        ans2: ["FOR i = 1 TO 5", "IF i MOD 2 = 0 THEN", "Print \"even\"", "ELSE", "Print i", "NEXT i"]
+    };
+
+    function next(curr, nextID) {
+        document.getElementById(curr).classList.remove('active');
+        document.getElementById(nextID).classList.add('active');
+    }
+
+    function setFeedback(elementId, message) {
+        const fb = document.getElementById(elementId);
+        fb.innerText = message;
+        fb.style.color = "var(--wrong)";
+        fb.classList.remove('shake');
+        void fb.offsetWidth; 
+        fb.classList.add('shake');
+    }
+
+    function allowDrop(e) { e.preventDefault(); }
+    function drag(e) { e.dataTransfer.setData("text", e.target.id); }
+    function drop(e) { 
+        e.preventDefault(); 
+        var data = e.dataTransfer.getData("text"); 
+        e.currentTarget.appendChild(document.getElementById(data)); 
+    }
+
+    function validateDrag(zoneId, solKey, feedbackId, curr, nextID) {
+        const userOrder = Array.from(document.getElementById(zoneId).children).map(i => i.innerText.trim());
+        const correctOrder = solutions[solKey];
+        const fb = document.getElementById(feedbackId);
+
+        if (JSON.stringify(userOrder) === JSON.stringify(correctOrder)) {
+            fb.innerText = "Correct! The logic is sound.";
+            fb.style.color = "var(--primary)";
+            fb.classList.remove('shake');
+            setTimeout(() => next(curr, nextID), 1000);
+        } else {
+            fb.innerText = "Check the step order. Think about the logical flow!";
+            fb.style.color = "var(--wrong)";
+            fb.classList.remove('shake');
+            void fb.offsetWidth;
+            fb.classList.add('shake');
+        }
+    }
+</script>
