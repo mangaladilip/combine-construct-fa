@@ -1,243 +1,636 @@
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap');
-
-    :root {
-        --primary: #77a766;
-        --accent: #e8d227;
-        --wrong: #b83f5c;
-        --dark: #232323;
-        --light: #f9f9fa;
-    }
-
-    * {
-        font-family: 'Outfit', sans-serif !important;
-        text-transform: none; /* Ensures we control the case via manual strings */
-    }
-
-    body {
-        background-color: var(--light);
-        color: var(--dark);
-        margin: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        overflow: hidden;
-    }
-
-    .slide {
-        display: none;
-        width: 95%;
-        max-width: 1100px;
-        text-align: center;
-        flex-direction: column;
-    }
-
-    .active { display: flex; }
-
-    h2 { font-size: 2.2rem; margin-bottom: 10px; font-weight: 700; }
-    .problem-statement { font-size: 1.2rem; font-style: italic; margin-bottom: 20px; color: #555; }
-
-    .opt-btn {
-        background: white;
-        border: 3px solid var(--dark);
-        padding: 20px;
-        margin: 10px;
-        font-size: 1.5rem;
-        border-radius: 12px;
-        cursor: pointer;
-        transition: 0.3s;
-    }
-
-    .opt-btn:hover { background: var(--accent); }
-
-    .game-wrapper {
-        display: flex;
-        gap: 30px;
-        justify-content: center;
-        align-items: flex-start;
-    }
-
-    .column { flex: 1; display: flex; flex-direction: column; gap: 10px; }
-
-    .drop-zone {
-        border: 4px dashed var(--accent);
-        min-height: 400px;
-        background: white;
-        padding: 20px;
-        border-radius: 15px;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        align-items: stretch; 
-    }
-
-    .drag-item {
-        background: var(--primary);
-        color: white;
-        padding: 15px;
-        border-radius: 8px;
-        cursor: grab;
-        font-size: 1.3rem;
-        text-align: left; 
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    }
-
-    .feedback-msg { 
-        font-size: 1.5rem; 
-        font-weight: 700; 
-        margin-top: 15px; 
-        min-height: 40px;
-    }
-
-    .nav-btn {
-        background: var(--dark);
-        color: white;
-        padding: 18px 45px;
-        border-radius: 50px;
-        border: none;
-        font-size: 1.3rem;
-        cursor: pointer;
-        margin-top: 10px;
-        align-self: center;
-    }
-
-    .shake {
-        animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-    }
-
-    @keyframes shake {
-        10%, 90% { transform: translate3d(-1px, 0, 0); }
-        20%, 80% { transform: translate3d(2px, 0, 0); }
-        30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-        40%, 60% { transform: translate3d(4px, 0, 0); }
-    }
-</style>
-
-<div id="q1" class="slide active">
-    <h2>1. Identifying constructs</h2>
-    <p class="problem-statement">Identify the construct used when instructions are followed in order.</p>
-    <button class="opt-btn" onclick="next('q1', 'q2')">Sequence</button>
-    <button class="opt-btn" onclick="setFeedback('fb1', 'Try again. This isn\'t a linear flow.')">Selection</button>
-    <button class="opt-btn" onclick="setFeedback('fb1', 'Try again. This doesn\'t repeat.')">Iteration</button>
-    <div id="fb1" class="feedback-msg"></div>
-</div>
-
-<div id="q2" class="slide">
-    <h2>2. Making decisions</h2>
-    <p class="problem-statement">Which construct makes a decision based on a condition?</p>
-    <button class="opt-btn" onclick="setFeedback('fb2', 'Sequence just follows orders.')">Sequence</button>
-    <button class="opt-btn" onclick="next('q2', 'q3')">Selection</button>
-    <button class="opt-btn" onclick="setFeedback('fb2', 'Iteration is for looping.')">Iteration</button>
-    <div id="fb2" class="feedback-msg"></div>
-</div>
-
-<div id="q3" class="slide">
-    <h2>3. Repeating tasks</h2>
-    <p class="problem-statement">Which construct repeats instructions a fixed number of times?</p>
-    <button class="opt-btn" onclick="setFeedback('fb3', 'Sequence doesn\'t repeat.')">Sequence</button>
-    <button class="opt-btn" onclick="setFeedback('fb3', 'Selection is for choices.')">Selection</button>
-    <button class="opt-btn" onclick="next('q3', 'drag1')">Iteration</button>
-    <div id="fb3" class="feedback-msg"></div>
-</div>
-
-<div id="drag1" class="slide">
-    <h2>Algorithm 1: Threshold check</h2>
-    <p class="problem-statement">Problem: Write an algorithm that asks for a number and prints whether it is greater than 10.</p>
-    <div class="game-wrapper">
-        <div class="column">
-            <p><strong>Drop steps here:</strong></p>
-            <div id="zone1" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-        </div>
-        <div class="column">
-            <p><strong>Jumbled components:</strong></p>
-            <div id="items1" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d1">Input number</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d5">Print "10 or less"</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d3">Print "greater than 10"</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d4">ELSE</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="d2">IF number > 10 THEN</div>
-            </div>
-        </div>
-    </div>
-    <div id="f1" class="feedback-msg"></div>
-    <button class="nav-btn" onclick="validateDrag('zone1', 'ans1', 'f1', 'drag1', 'drag2')">Check sequence</button>
-</div>
-
-<div id="drag2" class="slide">
-    <h2>Algorithm 2: Parity loop</h2>
-    <p class="problem-statement">Problem: Create a program that prints numbers from 1 to 5, but prints "even" if the number is divisible by 2.</p>
-    <div class="game-wrapper">
-        <div class="column">
-            <p><strong>Drop steps here:</strong></p>
-            <div id="zone2" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
-        </div>
-        <div class="column">
-            <p><strong>Jumbled components:</strong></p>
-            <div id="items2" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e6">NEXT i</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e2">IF i MOD 2 = 0 THEN</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e4">ELSE</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e1">FOR i = 1 TO 5</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e5">Print i</div>
-                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="e3">Print "even"</div>
-            </div>
-        </div>
-    </div>
-    <div id="f2" class="feedback-msg"></div>
-    <button class="nav-btn" onclick="validateDrag('zone2', 'ans2', 'f2', 'drag2', 'finish')">Verify logic</button>
-</div>
-
-<div id="finish" class="slide">
-    <h2 style="color: var(--primary);">Excellent logic!</h2>
-    <p style="font-size: 1.5rem;">You correctly sequenced the pseudocode blocks.</p>
-    <button class="nav-btn" onclick="location.reload()">Restart activity</button>
-</div>
-
-<script>
-    const solutions = {
-        ans1: ["Input number", "IF number > 10 THEN", "Print \"greater than 10\"", "ELSE", "Print \"10 or less\""],
-        ans2: ["FOR i = 1 TO 5", "IF i MOD 2 = 0 THEN", "Print \"even\"", "ELSE", "Print i", "NEXT i"]
-    };
-
-    function next(curr, nextID) {
-        document.getElementById(curr).classList.remove('active');
-        document.getElementById(nextID).classList.add('active');
-    }
-
-    function setFeedback(elementId, message) {
-        const fb = document.getElementById(elementId);
-        fb.innerText = message;
-        fb.style.color = "var(--wrong)";
-        fb.classList.remove('shake');
-        void fb.offsetWidth; 
-        fb.classList.add('shake');
-    }
-
-    function allowDrop(e) { e.preventDefault(); }
-    function drag(e) { e.dataTransfer.setData("text", e.target.id); }
-    function drop(e) { 
-        e.preventDefault(); 
-        var data = e.dataTransfer.getData("text"); 
-        e.currentTarget.appendChild(document.getElementById(data)); 
-    }
-
-    function validateDrag(zoneId, solKey, feedbackId, curr, nextID) {
-        const userOrder = Array.from(document.getElementById(zoneId).children).map(i => i.innerText.trim());
-        const correctOrder = solutions[solKey];
-        const fb = document.getElementById(feedbackId);
-
-        if (JSON.stringify(userOrder) === JSON.stringify(correctOrder)) {
-            fb.innerText = "Correct! The logic is sound.";
-            fb.style.color = "var(--primary)";
-            fb.classList.remove('shake');
-            setTimeout(() => next(curr, nextID), 1000);
-        } else {
-            fb.innerText = "Check the step order. Think about the logical flow!";
-            fb.style.color = "var(--wrong)";
-            fb.classList.remove('shake');
-            void fb.offsetWidth;
-            fb.classList.add('shake');
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prior Knowledge Assessment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-green: #77a766;
+            --accent-yellow: #e8d227;
+            --dark-text: #232323;
         }
-    }
-</script>
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            color: var(--dark-text);
+            background-color: transparent;
+            display: flex;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .assessment-container {
+            margin: auto;
+            width: 100%;
+            max-width: 1200px;
+            box-sizing: border-box;
+            position: relative;
+            padding: clamp(10px, 4vmin, 30px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary-green);
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: clamp(15px, 5vmin, 40px);
+            font-weight: 600;
+            font-size: clamp(1.1rem, 6vmin, 3.5rem);
+        }
+
+        .question-wrapper {
+            margin-bottom: clamp(15px, 4vmin, 30px);
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: clamp(10px, 3vmin, 20px);
+            font-size: clamp(1rem, 4.5vmin, 2.5rem);
+        }
+
+        .code-block {
+            background: #fdfbe9;
+            padding: clamp(10px, 3vmin, 20px);
+            border-radius: 8px;
+            font-family: 'Outfit', monospace;
+            margin-bottom: 15px;
+            border: 1px solid var(--accent-yellow);
+            font-size: clamp(0.85rem, 4vmin, 2rem);
+            line-height: 1.8;
+            white-space: pre;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 2.5vmin, 16px);
+        }
+
+        .option-btn {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(0.85rem, 4vmin, 2rem);
+            background-color: #ffffff;
+            color: var(--dark-text);
+            border: 2px solid var(--primary-green);
+            padding: clamp(10px, 3vmin, 20px) clamp(15px, 4vmin, 30px);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            line-height: 1.4;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--primary-green);
+            color: #ffffff;
+        }
+
+        .option-btn.selected-correct {
+            background-color: var(--primary-green);
+            color: #ffffff;
+            border-color: var(--primary-green);
+        }
+
+        .option-btn.selected-incorrect {
+            background-color: var(--accent-yellow);
+            color: var(--dark-text);
+            border-color: var(--accent-yellow);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .option-btn.selected-correct:disabled,
+        .option-btn.selected-incorrect:disabled {
+            opacity: 1;
+        }
+
+        /* Drag and Drop Styles */
+        .dnd-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            border: 2px dashed var(--primary-green);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            background-color: #ffffff;
+        }
+
+        .drag-item {
+            background: #ffffff;
+            border: 2px solid var(--primary-green);
+            padding: clamp(8px, 2.5vmin, 15px) clamp(12px, 3vmin, 20px);
+            border-radius: 8px;
+            cursor: grab;
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(0.85rem, 4vmin, 1.8rem);
+            user-select: none;
+            transition: border-color 0.2s;
+        }
+
+        .drag-item:active {
+            cursor: grabbing;
+        }
+
+        .drag-item.dragging {
+            opacity: 0.5;
+        }
+
+        .match-row {
+            display: flex;
+            gap: 15px;
+            align-items: stretch;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .term-box {
+            flex: 1;
+            min-width: 150px;
+            padding: clamp(10px, 3vmin, 20px);
+            background: #eaf3e6;
+            font-weight: 600;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            font-size: clamp(0.85rem, 4vmin, 2rem);
+        }
+
+        .drop-zone {
+            flex: 2;
+            min-width: 250px;
+            min-height: 60px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 8px;
+            transition: all 0.2s;
+            background-color: #ffffff;
+        }
+
+        .drop-zone.drag-over {
+            background: #fdfbe9;
+            border-color: var(--accent-yellow);
+        }
+
+        .drop-zone.correct {
+            border-color: var(--primary-green);
+            background: transparent;
+            border-style: solid;
+        }
+
+        .placeholder-text {
+            color: #999;
+            padding-left: 15px;
+            font-size: clamp(0.85rem, 4vmin, 1.8rem);
+            pointer-events: none;
+        }
+
+        .feedback-message {
+            margin-top: clamp(15px, 4vmin, 30px);
+            padding: clamp(10px, 3vmin, 20px);
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: clamp(0.85rem, 4vmin, 2rem);
+            display: none;
+            line-height: 1.4;
+        }
+
+        .feedback-message.correct {
+            display: block;
+            background-color: #eaf3e6;
+            color: var(--primary-green);
+            border-left: 6px solid var(--primary-green);
+        }
+
+        .feedback-message.incorrect {
+            display: block;
+            background-color: #fdfbe9;
+            color: var(--dark-text);
+            border-left: 6px solid var(--accent-yellow);
+        }
+
+        .next-btn {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(0.85rem, 4vmin, 2rem);
+            font-weight: 600;
+            background-color: var(--primary-green);
+            color: #ffffff;
+            border: none;
+            padding: clamp(10px, 3vmin, 20px) clamp(16px, 5vmin, 35px);
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: clamp(15px, 4vmin, 30px);
+            display: none;
+            float: right;
+            transition: background-color 0.2s;
+        }
+
+        .next-btn:hover {
+            background-color: #5c844d;
+        }
+
+        .completion-box {
+            text-align: center;
+            padding: clamp(20px, 5vmin, 40px) clamp(15px, 4vmin, 20px);
+            background-color: #eaf3e6;
+            border: 2px solid var(--primary-green);
+            border-radius: 16px;
+            margin-top: 30px;
+        }
+
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="assessment-container clearfix">
+
+        <!-- Q1: Sequence order -->
+        <div class="page active" id="page-1">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">1. What is the correct order of steps to calculate and print the area of a rectangle?</div>
+                <div class="options-container" id="opts-1">
+                    <button class="option-btn" onclick="selectAnswer(1, this, true)">Input length → input width → area = length × width → print area</button>
+                    <button class="option-btn" onclick="selectAnswer(1, this, false)">Print area → input length → input width → area = length × width</button>
+                    <button class="option-btn" onclick="selectAnswer(1, this, false)">Area = length × width → input length → input width → print area</button>
+                    <button class="option-btn" onclick="selectAnswer(1, this, false)">Input length → area = length × width → input width → print area</button>
+                </div>
+                <div class="feedback-message" id="feed-1"></div>
+                <button class="next-btn" id="next-1" onclick="goToPage(2)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q2: True/False sequence -->
+        <div class="page" id="page-2">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">2. A sequence in an algorithm means the steps are carried out one after another in order.</div>
+                <div class="options-container" id="opts-2">
+                    <button class="option-btn" onclick="selectAnswer(2, this, true)">True</button>
+                    <button class="option-btn" onclick="selectAnswer(2, this, false)">False</button>
+                </div>
+                <div class="feedback-message" id="feed-2"></div>
+                <button class="next-btn" id="next-2" onclick="goToPage(3)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q3: Identify selection -->
+        <div class="page" id="page-3">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">3. Which of the following is an example of selection in an algorithm?</div>
+                <div class="options-container" id="opts-3">
+                    <button class="option-btn" onclick="selectAnswer(3, this, false)">FOR i = 1 TO 5 → print i → END FOR</button>
+                    <button class="option-btn" onclick="selectAnswer(3, this, false)">Input number → double = number × 2 → print double</button>
+                    <button class="option-btn" onclick="selectAnswer(3, this, true)">IF score &gt; 50 THEN print "Pass" ELSE print "Fail" END IF</button>
+                    <button class="option-btn" onclick="selectAnswer(3, this, false)">Start → input name → print name → end</button>
+                </div>
+                <div class="feedback-message" id="feed-3"></div>
+                <button class="next-btn" id="next-3" onclick="goToPage(4)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q4: Read a FOR loop -->
+        <div class="page" id="page-4">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">4. What does the following pseudocode do?</div>
+                <div class="code-block">FOR i = 1 TO 3
+    print "Hello"
+END FOR</div>
+                <div class="options-container" id="opts-4">
+                    <button class="option-btn" onclick="selectAnswer(4, this, false)">Prints "Hello" once</button>
+                    <button class="option-btn" onclick="selectAnswer(4, this, true)">Prints "Hello" three times</button>
+                    <button class="option-btn" onclick="selectAnswer(4, this, false)">Prints the numbers 1, 2, 3</button>
+                    <button class="option-btn" onclick="selectAnswer(4, this, false)">Runs forever without stopping</button>
+                </div>
+                <div class="feedback-message" id="feed-4"></div>
+                <button class="next-btn" id="next-4" onclick="goToPage(5)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q5: Trace IF with no ELSE -->
+        <div class="page" id="page-5">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">5. A student writes this pseudocode to check if a number is positive. What happens if the number entered is −5?</div>
+                <div class="code-block">Input number
+IF number &gt; 0 THEN
+    print "Positive"
+END IF</div>
+                <div class="options-container" id="opts-5">
+                    <button class="option-btn" onclick="selectAnswer(5, this, false)">It prints "Positive"</button>
+                    <button class="option-btn" onclick="selectAnswer(5, this, false)">It prints "Negative"</button>
+                    <button class="option-btn" onclick="selectAnswer(5, this, true)">Nothing is printed</button>
+                    <button class="option-btn" onclick="selectAnswer(5, this, false)">The algorithm stops with an error</button>
+                </div>
+                <div class="feedback-message" id="feed-5"></div>
+                <button class="next-btn" id="next-5" onclick="goToPage(6)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q6: Identify count-controlled iteration -->
+        <div class="page" id="page-6">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">6. Which construct would you use to repeat a set of steps a fixed number of times?</div>
+                <div class="options-container" id="opts-6">
+                    <button class="option-btn" onclick="selectAnswer(6, this, false)">Sequence</button>
+                    <button class="option-btn" onclick="selectAnswer(6, this, false)">Selection</button>
+                    <button class="option-btn" onclick="selectAnswer(6, this, true)">Count-controlled iteration</button>
+                    <button class="option-btn" onclick="selectAnswer(6, this, false)">Input / output</button>
+                </div>
+                <div class="feedback-message" id="feed-6"></div>
+                <button class="next-btn" id="next-6" onclick="goToPage(7)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q7: Drag and drop match constructs -->
+        <div class="page" id="page-7">
+            <h2>Match the correct options.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">7. Drag and drop the descriptions to match the constructs (or tap a description, then tap a box).</div>
+
+                <div class="dnd-pool" id="pool-7">
+                    <div class="drag-item" draggable="true" data-match="sequence">Steps carried out one after another in a fixed order</div>
+                    <div class="drag-item" draggable="true" data-match="selection">A decision that follows different paths based on a condition</div>
+                    <div class="drag-item" draggable="true" data-match="iteration">A set of steps repeated a specific number of times</div>
+                </div>
+
+                <div class="match-row">
+                    <div class="term-box">Sequence</div>
+                    <div class="drop-zone" data-target="sequence"><span class="placeholder-text">Drop description here...</span></div>
+                </div>
+                <div class="match-row">
+                    <div class="term-box">Selection</div>
+                    <div class="drop-zone" data-target="selection"><span class="placeholder-text">Drop description here...</span></div>
+                </div>
+                <div class="match-row">
+                    <div class="term-box">Count-controlled iteration</div>
+                    <div class="drop-zone" data-target="iteration"><span class="placeholder-text">Drop description here...</span></div>
+                </div>
+
+                <div class="feedback-message" id="feed-7"></div>
+                <button class="next-btn" id="next-7" onclick="goToPage(8)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q8: Spot missing END IF inside FOR loop -->
+        <div class="page" id="page-8">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">8. What is wrong with this pseudocode?</div>
+                <div class="code-block">FOR i = 1 TO 4
+    IF score &gt; 40 THEN
+        print "Pass"
+END FOR</div>
+                <div class="options-container" id="opts-8">
+                    <button class="option-btn" onclick="selectAnswer(8, this, false)">The FOR loop range is incorrect</button>
+                    <button class="option-btn" onclick="selectAnswer(8, this, true)">The IF statement is missing its END IF</button>
+                    <button class="option-btn" onclick="selectAnswer(8, this, false)">The print statement should come before the IF</button>
+                    <button class="option-btn" onclick="selectAnswer(8, this, false)">There is nothing wrong with this pseudocode</button>
+                </div>
+                <div class="feedback-message" id="feed-8"></div>
+                <button class="next-btn" id="next-8" onclick="goToPage(9)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q9: Trace FOR + IF combined -->
+        <div class="page" id="page-9">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">9. How many times will "Goal!" be printed?</div>
+                <div class="code-block">FOR i = 1 TO 5
+    IF i &gt; 3 THEN
+        print "Goal!"
+    END IF
+END FOR</div>
+                <div class="options-container" id="opts-9">
+                    <button class="option-btn" onclick="selectAnswer(9, this, false)">5 times</button>
+                    <button class="option-btn" onclick="selectAnswer(9, this, false)">3 times</button>
+                    <button class="option-btn" onclick="selectAnswer(9, this, true)">2 times</button>
+                    <button class="option-btn" onclick="selectAnswer(9, this, false)">0 times</button>
+                </div>
+                <div class="feedback-message" id="feed-9"></div>
+                <button class="next-btn" id="next-9" onclick="goToPage(10)">Next question</button>
+            </div>
+        </div>
+
+        <!-- Q10: Identify algorithm combining all three constructs -->
+        <div class="page" id="page-10">
+            <h2>Choose the correct option.</h2>
+            <div class="question-wrapper">
+                <div class="question-text">10. Which pseudocode correctly combines sequence, selection, and a count-controlled loop?</div>
+                <div class="options-container" id="opts-10">
+                    <button class="option-btn" onclick="selectAnswer(10, this, true)">Input limit → FOR i = 1 TO limit → IF i &gt; 3 THEN print "High" END IF → END FOR</button>
+                    <button class="option-btn" onclick="selectAnswer(10, this, false)">IF i = 2 THEN print "Two" END IF</button>
+                    <button class="option-btn" onclick="selectAnswer(10, this, false)">FOR i = 1 TO 3 → print i → END FOR</button>
+                    <button class="option-btn" onclick="selectAnswer(10, this, false)">Input number → print number</button>
+                </div>
+                <div class="feedback-message" id="feed-10"></div>
+                <button class="next-btn" id="next-10" onclick="goToPage(11)">Finish assessment</button>
+            </div>
+        </div>
+
+        <!-- Completion -->
+        <div class="page" id="page-11">
+            <div class="completion-box">
+                <h2 style="margin-bottom: 15px;">Activity complete!</h2>
+                <div class="question-text" style="margin-bottom: 0;">You have successfully finished the prior knowledge assessment.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Feedback messages per question
+        const feedbackCorrect = {
+            1: "Correct! Inputs must come before the calculation, and the result is printed last.",
+            2: "Correct! Sequence means steps follow one after another in a fixed order.",
+            3: "Correct! An IF statement is the construct used to make decisions — that is selection.",
+            4: "Correct! The loop runs from 1 to 3, so \"Hello\" is printed three times.",
+            5: "Correct! The condition is false for −5, so the THEN block is skipped and nothing is printed.",
+            6: "Correct! A count-controlled loop repeats steps a set number of times.",
+            8: "Correct! Every IF must be closed with END IF before the FOR loop ends.",
+            9: "Correct! The condition i > 3 is true only when i = 4 and i = 5, so \"Goal!\" prints twice.",
+            10: "Correct! This pseudocode has sequence (Input limit), a FOR loop (iteration), and an IF statement (selection)."
+        };
+
+        const feedbackIncorrect = {
+            1: "Not quite. Think about what information is needed before the calculation can happen.",
+            2: "Not quite. Sequence means steps happen in order — one after another.",
+            3: "Not quite. Look for the construct that makes a decision based on a condition.",
+            4: "Not quite. Count how many times the loop runs from 1 to 3.",
+            5: "Not quite. Trace through the condition carefully — what happens when the condition is false?",
+            6: "Not quite. Think about which construct repeats steps a fixed number of times.",
+            8: "Not quite. Look carefully at whether every construct is properly closed.",
+            9: "Not quite. Trace through each value of i from 1 to 5 and check the condition each time.",
+            10: "Not quite. Look for the option that includes all three — sequence, selection, and a FOR loop."
+        };
+
+        // Shuffle Function
+        function shuffleContainer(container) {
+            const elementsArray = Array.from(container.children);
+            for (let i = elementsArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [elementsArray[i], elementsArray[j]] = [elementsArray[j], elementsArray[i]];
+            }
+            elementsArray.forEach(element => container.appendChild(element));
+        }
+
+        // MCQ Logic
+        function selectAnswer(questionNumber, selectedButton, isCorrect) {
+            const container = document.getElementById('opts-' + questionNumber);
+            const buttons = container.querySelectorAll('.option-btn');
+            const feedbackBox = document.getElementById('feed-' + questionNumber);
+            const nextButton = document.getElementById('next-' + questionNumber);
+
+            if (isCorrect) {
+                buttons.forEach(btn => { btn.disabled = true; });
+                selectedButton.classList.add('selected-correct');
+                feedbackBox.textContent = feedbackCorrect[questionNumber] || "Spot on! That is the correct answer.";
+                feedbackBox.className = "feedback-message correct";
+                if (nextButton) nextButton.style.display = "block";
+            } else {
+                selectedButton.disabled = true;
+                selectedButton.classList.add('selected-incorrect');
+                feedbackBox.textContent = feedbackIncorrect[questionNumber] || "Not quite, give it another try.";
+                feedbackBox.className = "feedback-message incorrect";
+            }
+        }
+
+        function goToPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            const targetPage = document.getElementById('page-' + pageNumber);
+            if (targetPage) targetPage.classList.add('active');
+        }
+
+        // Drag and Drop Logic for Q7
+        let draggedElement = null;
+        let matchedItemsCount = 0;
+        let selectedItemForMobile = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Shuffle MCQ options
+            document.querySelectorAll('.options-container').forEach(shuffleContainer);
+
+            // Shuffle DnD pool
+            const dndPool = document.getElementById('pool-7');
+            if (dndPool) shuffleContainer(dndPool);
+
+            const dragItems = document.querySelectorAll('.drag-item');
+            const dropZones = document.querySelectorAll('.drop-zone');
+            const feedbackBox = document.getElementById('feed-7');
+            const nextBtn = document.getElementById('next-7');
+
+            dragItems.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    draggedElement = item;
+                    e.dataTransfer.setData('text/plain', item.dataset.match);
+                    setTimeout(() => item.classList.add('dragging'), 0);
+                });
+
+                item.addEventListener('dragend', () => {
+                    draggedElement = null;
+                    item.classList.remove('dragging');
+                });
+
+                item.addEventListener('click', () => {
+                    if (item.parentElement.classList.contains('drop-zone')) return;
+                    dragItems.forEach(i => i.style.borderColor = '');
+                    selectedItemForMobile = item;
+                    item.style.borderColor = 'var(--accent-yellow)';
+                    feedbackBox.style.display = "none";
+                });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (!zone.classList.contains('correct')) zone.classList.add('drag-over');
+                });
+
+                zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    handleMatchAttempt(zone, draggedElement);
+                });
+
+                zone.addEventListener('click', () => {
+                    if (selectedItemForMobile && !zone.classList.contains('correct')) {
+                        handleMatchAttempt(zone, selectedItemForMobile);
+                        selectedItemForMobile.style.borderColor = '';
+                        selectedItemForMobile = null;
+                    }
+                });
+            });
+
+            function handleMatchAttempt(zone, item) {
+                if (!item) return;
+
+                if (zone.dataset.target === item.dataset.match) {
+                    zone.innerHTML = '';
+                    zone.appendChild(item);
+                    zone.classList.add('correct');
+                    item.draggable = false;
+                    item.style.cursor = 'default';
+                    item.style.border = 'none';
+                    item.style.padding = '0';
+
+                    matchedItemsCount++;
+                    feedbackBox.textContent = "Good match!";
+                    feedbackBox.className = "feedback-message correct";
+                    feedbackBox.style.display = "block";
+
+                    if (matchedItemsCount === 3) {
+                        feedbackBox.textContent = "All matches correct! Well done.";
+                        nextBtn.style.display = "block";
+                        document.getElementById('pool-7').style.display = "none";
+                    }
+                } else {
+                    feedbackBox.textContent = "That is not the right match. Try again.";
+                    feedbackBox.className = "feedback-message incorrect";
+                    feedbackBox.style.display = "block";
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
